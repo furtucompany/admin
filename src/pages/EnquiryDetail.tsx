@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, unwrap } from "@/api/client";
 import { ReplyForm } from "@/components/MailForms";
@@ -18,7 +19,12 @@ export default function EnquiryPage() {
   const navigate = useNavigate();
   const q = useQuery(enquiryQuery(id));
   useTitle("Enquiry");
-  const mark = useAction((status: EnquiryStatus) => unwrap(api.POST("/v1/admin/enquiries/{id}/status", { params: { path: { id } }, body: { status } })), { invalidate: refresh(id) });
+  // the follow-up form starts again after "Mark in progress", so its status box shows the new status
+  const [formKey, setFormKey] = useState(0);
+  const mark = useAction((status: EnquiryStatus) => unwrap(api.POST("/v1/admin/enquiries/{id}/status", { params: { path: { id } }, body: { status } })), {
+    invalidate: refresh(id),
+    onDone: () => setFormKey((k) => k + 1),
+  });
   const del = useAction(() => unwrap(api.DELETE("/v1/admin/enquiries/{id}", { params: { path: { id } } })), {
     invalidate: [["enquiries"], ["dashboard"]],
     onDone: () => void navigate("/enquiries", { replace: true, state: { deleted: true } }),
@@ -163,7 +169,7 @@ export default function EnquiryPage() {
                     <h2>Follow-up</h2>
                   </div>
                   <div className="a-card__body">
-                    <EnquiryForm key={e.status} id={e.id} status={e.status} notes={e.notes} />
+                    <EnquiryForm key={formKey} id={e.id} status={e.status} notes={e.notes} />
                   </div>
                 </section>
                 <section className="a-card">
