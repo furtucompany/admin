@@ -1,0 +1,53 @@
+# Furtu admin: static SPA server (runs inside the Docker image, for a VPS).
+# AletCloud app hosting does not use this: it runs `npm start` (server.mjs, same behaviour).
+# HTTPS is terminated by the proxy in front.
+#
+# Environment (defaults are baked in at image build time, override at runtime if needed):
+#   API_ORIGIN       origin of the Furtu API, e.g. https://furtu-api.app.aletcloud.com
+#   WEB_ORIGIN       origin of the public website (photos shipped with it, /images/...)
+#   STORAGE_ORIGIN   origin(s) of object storage for uploaded photos, space-separated
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:{$PORT:80} {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: {$STORAGE_ORIGIN} {$WEB_ORIGIN}; font-src 'self'; connect-src 'self' {$API_ORIGIN}; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+		Strict-Transport-Security "max-age=31536000"
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+
+	# Container health check.
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	# Hashed build output never changes: cache for a year. A missing file stays a 404
+	# (a stale chunk after a deploy must fail loudly, not come back as HTML).
+	handle /assets/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Everything else is the SPA: client-side routes fall back to index.html, which is
+	# revalidated on every load so a new deploy is picked up right away.
+	handle {
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}
