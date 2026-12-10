@@ -28,7 +28,7 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://localhost:8090/healthz && break; sleep 1; done
           curl -fsS http://localhost:8090/enquiries/123 | grep -q '<div id="root">'
           curl -fsSI http://localhost:8090/ | grep -qi '^x-frame-options: DENY'
-          curl -fsSI http://localhost:8090/ | grep -qi 'connect-src .*https://furtu-api.app.aletcloud.com'
+          curl -fsSI http://localhost:8090/ | grep -qi 'connect-src .*https://api.furtu.org'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8090/assets/missing.js)" = 404
 
   docker:

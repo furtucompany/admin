@@ -3,7 +3,7 @@
 # HTTPS is terminated by the proxy in front.
 #
 # Environment (defaults are baked in at image build time, override at runtime if needed):
-#   API_ORIGIN       origin of the Furtu API, e.g. https://furtu-api.app.aletcloud.com
+#   API_ORIGIN       origin of the Furtu API, e.g. https://api.furtu.org
 #   WEB_ORIGIN       origin of the public website (photos shipped with it, /images/...)
 #   STORAGE_ORIGIN   origin(s) of object storage for uploaded photos, space-separated
 {

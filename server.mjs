@@ -50,7 +50,8 @@ async function load(path) {
   } catch {
     entry = null;
   }
-  cache.set(path, entry);
+  // only real files are kept: caching misses would let random URLs grow memory without limit
+  if (entry) cache.set(path, entry);
   return entry;
 }
 

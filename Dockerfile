@@ -16,16 +16,16 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY . .
-ARG VITE_API_URL=https://furtu-api.app.aletcloud.com
-ARG VITE_WEB_URL=https://furtuweb.app.aletcloud.com
+ARG VITE_API_URL=https://api.furtu.org
+ARG VITE_WEB_URL=https://furtu.org
 ENV VITE_API_URL=${VITE_API_URL} \
     VITE_WEB_URL=${VITE_WEB_URL}
 RUN npm run build
 
 FROM caddy:2-alpine AS runner
 # CSP defaults: the API and website this build talks to, and the object storage host.
-ARG VITE_API_URL=https://furtu-api.app.aletcloud.com
-ARG VITE_WEB_URL=https://furtuweb.app.aletcloud.com
+ARG VITE_API_URL=https://api.furtu.org
+ARG VITE_WEB_URL=https://furtu.org
 ARG STORAGE_ORIGIN=https://s3.aletcloud.com
 ENV API_ORIGIN=${VITE_API_URL} \
     WEB_ORIGIN=${VITE_WEB_URL} \

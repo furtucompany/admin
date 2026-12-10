@@ -19,8 +19,8 @@ function origin(name: keyof ImportMetaEnv): string {
 }
 
 export const env = {
-  /** Furtu API base URL, e.g. https://furtu-api.app.aletcloud.com */
+  /** Furtu API base URL, e.g. https://api.furtu.org */
   apiUrl: origin("VITE_API_URL"),
-  /** Public website, e.g. https://furtuweb.app.aletcloud.com */
+  /** Public website, e.g. https://furtu.org */
   webUrl: origin("VITE_WEB_URL"),
 } as const;

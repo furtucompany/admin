@@ -68,10 +68,10 @@ Vite compiles these into the bundle at **build time** (`src/env.ts` checks them 
 
 | Variable       | Local (`.env`)          | Production default (no value set)      | Purpose                                      |
 | -------------- | ----------------------- | -------------------------------------- | -------------------------------------------- |
-| `VITE_API_URL` | `http://localhost:4100` | `https://furtu-api.app.aletcloud.com`  | Furtu API base URL                           |
-| `VITE_WEB_URL` | `http://localhost:3100` | `https://furtuweb.app.aletcloud.com`   | Public website: "View" links and its photos  |
+| `VITE_API_URL` | `http://localhost:4100` | `https://api.furtu.org`               | Furtu API base URL                           |
+| `VITE_WEB_URL` | `http://localhost:3100` | `https://furtu.org`                   | Public website: "View" links and its photos  |
 
-A production build (`npm run build`) with neither `.env` nor the variables set falls back to the AletCloud app addresses (`vite.config.ts`). Production on furtu.org sets the variables instead (see Deployment). `.env` is git-ignored; only `.env.example` is committed.
+A production build (`npm run build`) with neither `.env` nor the variables set falls back to the live furtu.org addresses (`vite.config.ts`). `.env` is git-ignored; only `.env.example` is committed.
 
 ## Project structure
 
@@ -123,11 +123,11 @@ Variables for the admin app in the AletCloud console:
 | `VITE_WEB_URL`   | `https://furtu.org`         |
 | `STORAGE_ORIGIN` | `https://s3.aletcloud.com`  |
 
-The domain is not written in the code: without these variables the build falls back to the AletCloud app addresses (`https://furtu-api.app.aletcloud.com`, `https://furtuweb.app.aletcloud.com`).
+The domain is not written in the code: without these variables a production build falls back to the live addresses (`https://api.furtu.org`, `https://furtu.org`).
 
 AletCloud app hosting builds with **Cloud Native Buildpacks**, not the Dockerfile:
 
-1. `npm ci`, then `npm run build` (buildpack setting `BP_NODE_RUN_SCRIPTS=build`). The build needs no API. The `VITE_*` values are compiled into the bundle **at build time**, so the build must see them. The build log prints the addresses it used (`[furtu-admin] API … · website …`); after the first deploy, check it says `https://api.furtu.org`. If it shows the app.aletcloud.com fallbacks, the variables did not reach the build, and `npm start` also warns about the mismatch when it starts.
+1. `npm ci`, then `npm run build` (buildpack setting `BP_NODE_RUN_SCRIPTS=build`). The build needs no API. The `VITE_*` values are compiled into the bundle **at build time**, so the build must see them. The build log prints the addresses it used (`[furtu-admin] API … · website …`); after the first deploy, check it says `https://api.furtu.org`. If it shows other addresses, the variables did not reach the build, and `npm start` also warns about the mismatch when it starts.
 2. `npm start` runs `server.mjs`: a dependency-free Node server for `dist/`. It listens on `$PORT` (8080 by default) on `0.0.0.0`, falls back to `index.html` for client routes, caches `/assets/*` for a year (a missing asset is a real 404), answers `GET /healthz` with `ok`, and sends the security headers below.
 
 `server.mjs` reads the API and website addresses the bundle was built with from `dist/build-env.json` (written by the build) for its Content-Security-Policy. Runtime overrides:

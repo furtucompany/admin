@@ -3,13 +3,13 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 
 /**
- * Live AletCloud addresses. AletCloud app hosting builds with buildpacks (`npm ci && npm run build`)
+ * Live addresses (furtu.org). AletCloud app hosting builds with buildpacks (`npm ci && npm run build`)
  * and does not pass app variables to the build, so a production build without VITE_* set gets these.
  * Local development reads .env (http://localhost:4100 and http://localhost:3100) instead.
  */
 const PRODUCTION_DEFAULTS = {
-  VITE_API_URL: "https://furtu-api.app.aletcloud.com",
-  VITE_WEB_URL: "https://furtuweb.app.aletcloud.com",
+  VITE_API_URL: "https://api.furtu.org",
+  VITE_WEB_URL: "https://furtu.org",
 } as const;
 const REQUIRED_ENV = Object.keys(PRODUCTION_DEFAULTS) as (keyof typeof PRODUCTION_DEFAULTS)[];
 
