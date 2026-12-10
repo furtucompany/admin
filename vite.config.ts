@@ -18,6 +18,10 @@ function buildEnvFile(values: Record<string, string>): Plugin {
   return {
     name: "furtu-build-env",
     apply: "build",
+    buildStart() {
+      // in the build log, so a deploy shows which addresses went into the bundle
+      process.stdout.write(`[furtu-admin] API ${values.VITE_API_URL} · website ${values.VITE_WEB_URL}\n`);
+    },
     generateBundle() {
       this.emitFile({
         type: "asset",

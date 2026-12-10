@@ -131,6 +131,18 @@ const API_ORIGIN = origin(process.env.API_ORIGIN || process.env.VITE_API_URL || 
 const WEB_ORIGIN = origin(process.env.WEB_ORIGIN || process.env.VITE_WEB_URL || built.webUrl);
 const STORAGE_ORIGIN = process.env.STORAGE_ORIGIN || "https://s3.aletcloud.com";
 
+// The browser talks to the API compiled into the bundle. If the running app is given another
+// address, the build did not see the variable: say so, because sign-in would then fail.
+for (const [name, value, builtValue] of [
+  ["VITE_API_URL", process.env.VITE_API_URL, built.apiUrl],
+  ["VITE_WEB_URL", process.env.VITE_WEB_URL, built.webUrl],
+]) {
+  if (value && builtValue && origin(value) !== origin(builtValue)) {
+    console.warn(`${name} is ${origin(value)} but this build was made for ${origin(builtValue)}. Rebuild with ${name} set at build time.`);
+  }
+}
+if (built.apiUrl) console.log(`Built for API ${built.apiUrl} and website ${built.webUrl}`);
+
 startServer({
   "Content-Security-Policy": [
     "default-src 'self'",

@@ -71,7 +71,7 @@ Vite compiles these into the bundle at **build time** (`src/env.ts` checks them 
 | `VITE_API_URL` | `http://localhost:4100` | `https://furtu-api.app.aletcloud.com`  | Furtu API base URL                           |
 | `VITE_WEB_URL` | `http://localhost:3100` | `https://furtuweb.app.aletcloud.com`   | Public website: "View" links and its photos  |
 
-A production build (`npm run build`) with neither `.env` nor the variables set uses the live AletCloud addresses (`vite.config.ts`). That is what AletCloud's buildpack build gets, because it does not pass app variables to the build. `.env` is git-ignored; only `.env.example` is committed.
+A production build (`npm run build`) with neither `.env` nor the variables set falls back to the AletCloud app addresses (`vite.config.ts`). Production on furtu.org sets the variables instead (see Deployment). `.env` is git-ignored; only `.env.example` is committed.
 
 ## Project structure
 
@@ -107,9 +107,27 @@ src/
 
 ### AletCloud app hosting (production)
 
+Production runs on the furtu.org domain:
+
+| App      | Address                   |
+| -------- | ------------------------- |
+| Website  | https://furtu.org         |
+| API      | https://api.furtu.org     |
+| Admin    | https://admin.furtu.org   |
+
+Variables for the admin app in the AletCloud console:
+
+| Variable         | Value                       |
+| ---------------- | --------------------------- |
+| `VITE_API_URL`   | `https://api.furtu.org`     |
+| `VITE_WEB_URL`   | `https://furtu.org`         |
+| `STORAGE_ORIGIN` | `https://s3.aletcloud.com`  |
+
+The domain is not written in the code: without these variables the build falls back to the AletCloud app addresses (`https://furtu-api.app.aletcloud.com`, `https://furtuweb.app.aletcloud.com`).
+
 AletCloud app hosting builds with **Cloud Native Buildpacks**, not the Dockerfile:
 
-1. `npm ci`, then `npm run build` (buildpack setting `BP_NODE_RUN_SCRIPTS=build`). The build needs no API and no variables: it bakes in the live addresses above. To point at other addresses (a custom domain), change `PRODUCTION_DEFAULTS` in `vite.config.ts` and redeploy, or set the `VITE_*` variables if the host passes them to the build.
+1. `npm ci`, then `npm run build` (buildpack setting `BP_NODE_RUN_SCRIPTS=build`). The build needs no API. The `VITE_*` values are compiled into the bundle **at build time**, so the build must see them. The build log prints the addresses it used (`[furtu-admin] API … · website …`); after the first deploy, check it says `https://api.furtu.org`. If it shows the app.aletcloud.com fallbacks, the variables did not reach the build, and `npm start` also warns about the mismatch when it starts.
 2. `npm start` runs `server.mjs`: a dependency-free Node server for `dist/`. It listens on `$PORT` (8080 by default) on `0.0.0.0`, falls back to `index.html` for client routes, caches `/assets/*` for a year (a missing asset is a real 404), answers `GET /healthz` with `ok`, and sends the security headers below.
 
 `server.mjs` reads the API and website addresses the bundle was built with from `dist/build-env.json` (written by the build) for its Content-Security-Policy. Runtime overrides:
@@ -123,11 +141,13 @@ AletCloud app hosting builds with **Cloud Native Buildpacks**, not the Dockerfil
 ### Docker (a VPS)
 
 ```bash
-docker build -t furtu-admin .
+docker build -t furtu-admin \
+  --build-arg VITE_API_URL=https://api.furtu.org \
+  --build-arg VITE_WEB_URL=https://furtu.org .
 docker run -p 8080:80 furtu-admin
 ```
 
-The image builds the app with Node and serves `dist/` with Caddy on `$PORT` (80 by default, plain HTTP; put it behind a TLS proxy). Build args `VITE_API_URL` / `VITE_WEB_URL` default to the live AletCloud addresses; `STORAGE_ORIGIN` can be passed at build or run time. The `Caddyfile` has the same behaviour and headers as `server.mjs`.
+The image builds the app with Node and serves `dist/` with Caddy on `$PORT` (80 by default, plain HTTP; put it behind a TLS proxy). Build args `VITE_API_URL` / `VITE_WEB_URL` fall back to the AletCloud app addresses when not given; `STORAGE_ORIGIN` can be passed at build or run time. The `Caddyfile` has the same behaviour and headers as `server.mjs`.
 
 ### Security headers (both servers)
 
@@ -135,6 +155,6 @@ A strict `Content-Security-Policy` (scripts only from this app; API calls only t
 
 ### Checklist for a new environment
 
-1. **API**: `ADMIN_URL` must be exactly this app's origin (e.g. `https://furtu-admin.app.aletcloud.com`). It controls CORS and the CSRF origin check. The admin and the API must be same-site (both `*.app.aletcloud.com`, or both under one domain) so the `SameSite=Lax` session cookie is sent.
-2. **Addresses**: if the API or website moves, update `PRODUCTION_DEFAULTS` in `vite.config.ts` (and the Dockerfile build args for a VPS), then redeploy.
+1. **API**: `ADMIN_URL` must be exactly this app's origin (`https://admin.furtu.org` in production). It controls CORS and the CSRF origin check. The admin and the API must be same-site (`admin.furtu.org` and `api.furtu.org` are) so the `SameSite=Lax` session cookie is sent.
+2. **Addresses**: set `VITE_API_URL` and `VITE_WEB_URL` for the build (console variables on AletCloud, `--build-arg` for Docker), then redeploy. `PRODUCTION_DEFAULTS` in `vite.config.ts` is only the fallback.
 3. **CSP**: if uploaded photos are not on `s3.aletcloud.com`, set `STORAGE_ORIGIN`.
