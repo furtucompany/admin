@@ -13,7 +13,7 @@ type SettingField = { key: string; label: string; hint?: string; type?: string; 
 const FIELDS: SettingField[] = [
   { key: "email", label: "Public email", type: "email", hint: "Shown on the contact section." },
   { key: "notifyEmail", label: "Send enquiry alerts to", type: "email", hint: "Needs email set up under Email. Leave empty to use the public email." },
-  { key: "phone", label: "Phone", type: "tel", hint: "As it should appear, e.g. +251 11 123 4567" },
+  { key: "phone", label: "Phone numbers", type: "tel", hint: "As they should appear. Several numbers: separate them with commas, e.g. +251 98 999 9328, +251 91 003 3485" },
   { key: "whatsapp", label: "WhatsApp number", type: "tel", hint: "International format, e.g. 251911234567" },
   { key: "address", label: "Office", full: true },
   { key: "hours", label: "Opening hours", full: true },
