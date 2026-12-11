@@ -1,5 +1,5 @@
-/* The admin styles are wako's admin.css, unchanged. It reads the font from --font-inter
-   (next/font set it in wako); here the font is self-hosted by @fontsource-variable/inter. */
+/* The font for the admin (see admin.css): Apple's system font on Apple devices, and Inter
+   (self-hosted by @fontsource-variable/inter) everywhere else. */
 :root {
   --font-inter: "Inter Variable";
 }

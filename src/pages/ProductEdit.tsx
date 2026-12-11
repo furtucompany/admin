@@ -16,7 +16,7 @@ export function NewProductPage() {
       <div className="a-head">
         <div>
           <Link className="a-crumb" to="/products">
-            ← Products
+            Products
           </Link>
           <h1>New product</h1>
         </div>
@@ -51,7 +51,7 @@ export default function EditProductPage() {
           <div className="a-head">
             <div>
               <Link className="a-crumb" to="/products">
-                ← Products
+                Products
               </Link>
               <h1>{product.name}</h1>
               <p>Last updated {fmtDateTime(product.updatedAt)}</p>

@@ -222,7 +222,9 @@ function EnquiryTable({ rows, all, canDelete }: { rows: Row[]; all: number; canD
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td className="a-tick m-lead">
-                    <input type="checkbox" checked={ticked.has(r.id)} onChange={(e) => flip(r.id, e.target.checked)} aria-label={`Select enquiry from ${r.name}`} />
+                    <label className="a-tick__hit">
+                      <input type="checkbox" checked={ticked.has(r.id)} onChange={(e) => flip(r.id, e.target.checked)} aria-label={`Select enquiry from ${r.name}`} />
+                    </label>
                   </td>
                   <td className="m-main">
                     <Link className="a-row-link" to={`/enquiries/${r.id}`}>
@@ -231,8 +233,14 @@ function EnquiryTable({ rows, all, canDelete }: { rows: Row[]; all: number; canD
                     </Link>
                   </td>
                   <td className="m-sub">
-                    {r.product || "—"}
-                    <span className="a-sub">{r.intent}</span>
+                    {r.product ? (
+                      <>
+                        {r.product}
+                        <span className="a-sub">{r.intent}</span>
+                      </>
+                    ) : (
+                      r.intent
+                    )}
                   </td>
                   <td className="a-hide-sm">{r.quantity || "—"}</td>
                   <td className="a-hide-sm">{r.country || "—"}</td>

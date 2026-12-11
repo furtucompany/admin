@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
+import { Icon, Tile } from "@/components/AdminNav";
 import { Loaded } from "@/components/ui";
 import { useNow, useTitle } from "@/lib/hooks";
 import { fmtDateTime, STATUS_LABEL, timeAgo } from "@/lib/format";
@@ -43,26 +44,26 @@ export default function Dashboard() {
           return (
             <>
               <div className="a-stats">
-                <div className="a-card a-stat">
-                  <span>New enquiries</span>
-                  <strong>{d.newEnquiries}</strong>
-                  <Link to="/enquiries?status=new">Review →</Link>
-                </div>
-                <div className="a-card a-stat">
-                  <span>Enquiries, last 30 days</span>
-                  <strong>{d.enquiriesThisMonth}</strong>
-                  <Link to="/enquiries">All enquiries →</Link>
-                </div>
-                <div className="a-card a-stat">
-                  <span>Products on the site</span>
-                  <strong>{d.publishedProducts}</strong>
-                  <Link to="/products">Manage →</Link>
-                </div>
-                <div className="a-card a-stat">
-                  <span>Newsletter subscribers</span>
-                  <strong>{d.activeSubscribers}</strong>
-                  <Link to="/subscribers">View →</Link>
-                </div>
+                {(
+                  [
+                    { n: d.newEnquiries, label: "New enquiries", to: "/enquiries?status=new", link: "Review", icon: "inbox", tone: "blue" },
+                    { n: d.enquiriesThisMonth, label: "Enquiries, last 30 days", to: "/enquiries", link: "All enquiries", icon: "clock", tone: "indigo" },
+                    { n: d.publishedProducts, label: "Products on the site", to: "/products", link: "Manage", icon: "box", tone: "brown" },
+                    { n: d.activeSubscribers, label: "Newsletter subscribers", to: "/subscribers", link: "View", icon: "people", tone: "teal" },
+                  ] as const
+                ).map((s) => (
+                  <div className="a-card a-stat" key={s.label}>
+                    <div className="a-stat__top">
+                      <Tile icon={s.icon} tone={s.tone} size={17} />
+                      <strong>{s.n}</strong>
+                    </div>
+                    <span>{s.label}</span>
+                    <Link to={s.to}>
+                      {s.link}
+                      <Icon name="chevron" size={11} />
+                    </Link>
+                  </div>
+                ))}
               </div>
 
               <div className="a-grid2">

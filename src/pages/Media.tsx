@@ -74,14 +74,20 @@ function MediaLibrary({ items }: { items: MediaItem[] }) {
             }}
           />
         </label>
-        <select className="a-input" style={{ maxWidth: 220 }} value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} aria-label="Show">
-          <option value="all">All photos ({items.length})</option>
-          <option value="upload">Uploaded by you</option>
-          <option value="unused">Not used anywhere</option>
-        </select>
-        <span className="a-msg" style={{ color: "var(--a-muted)" }}>
-          JPEG, PNG, WebP or AVIF, up to 8 MB each.
-        </span>
+        <div className="a-seg" role="group" aria-label="Show">
+          {(
+            [
+              ["all", `All ${items.length}`, "All photos"],
+              ["upload", "Uploaded", "Uploaded by you"],
+              ["unused", "Not used", "Not used anywhere"],
+            ] as const
+          ).map(([v, label, title]) => (
+            <button key={v} type="button" aria-pressed={filter === v} title={title} onClick={() => setFilter(v)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="a-msg a-toolbar__hint">JPEG, PNG, WebP or AVIF, up to 8 MB each.</span>
       </div>
       {msg.ok && (
         <p className="a-note a-note--ok" style={{ margin: "12px 14px 0" }}>

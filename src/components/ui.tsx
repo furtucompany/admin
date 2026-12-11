@@ -1,19 +1,25 @@
 import type { ReactNode } from "react";
 import { errorMessage } from "@/api/errors";
 
-/** The loading skeleton wako showed while an admin page loaded. */
+/** The loading skeleton shown while an admin page loads: a large title and a grouped list. */
 export function PageLoading() {
   return (
-    <div aria-busy="true">
+    <div aria-busy="true" role="status" aria-label="Loading">
       <div className="a-head">
         <div>
-          <div className="a-skel" style={{ width: 220, height: 30 }} />
-          <div className="a-skel" style={{ width: 340, height: 14, marginTop: 10 }} />
+          <div className="a-skel" style={{ width: 200, height: 32 }} />
+          <div className="a-skel" style={{ width: "min(340px, 80%)", height: 14, marginTop: 12 }} />
         </div>
       </div>
-      <div className="a-card" style={{ padding: 18 }}>
+      <div className="a-card a-skel-list">
         {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="a-skel" style={{ height: 18, margin: "10px 0", width: `${90 - i * 7}%` }} />
+          <div key={i} className="a-skel-row">
+            <div className="a-skel a-skel--dot" />
+            <div>
+              <div className="a-skel" style={{ height: 14, width: `${78 - i * 6}%` }} />
+              <div className="a-skel" style={{ height: 11, width: `${52 - i * 4}%`, marginTop: 8 }} />
+            </div>
+          </div>
         ))}
       </div>
     </div>

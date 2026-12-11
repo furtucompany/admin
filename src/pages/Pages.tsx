@@ -88,7 +88,7 @@ export function SectionPage() {
           <div className="a-head">
             <div>
               <Link className="a-crumb" to="/pages">
-                ← Website content
+                Website content
               </Link>
               <h1>{s.title}</h1>
               <p>
@@ -128,7 +128,7 @@ export function BlockPage() {
           <div className="a-head">
             <div>
               <Link className="a-crumb" to="/pages">
-                ← Website content
+                Website content
               </Link>
               <h1>{b.title}</h1>
               <p>

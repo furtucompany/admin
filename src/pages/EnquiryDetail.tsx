@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, unwrap } from "@/api/client";
+import { Icon } from "@/components/AdminNav";
 import { ReplyForm } from "@/components/MailForms";
 import { ConfirmButton, Loaded } from "@/components/ui";
 import { formValues, useAction, useTitle } from "@/lib/hooks";
@@ -43,7 +44,7 @@ export default function EnquiryPage() {
             <div className="a-head">
               <div>
                 <Link className="a-crumb" to="/enquiries">
-                  ← Enquiries
+                  Enquiries
                 </Link>
                 <h1>{e.product || e.intent}</h1>
                 <p>
@@ -51,28 +52,34 @@ export default function EnquiryPage() {
                   {e.company ? `, ${e.company}` : ""} · received {fmtDateTime(e.createdAt)} · <span className={`a-badge a-badge--${e.status}`}>{STATUS_LABEL[e.status]}</span>
                 </p>
               </div>
-              <div className="a-head__actions">
+              {/* on phones these become a row of icon tiles, like the actions on an iOS contact card */}
+              <div className="a-head__actions a-head__actions--tiles">
                 {canEmail ? (
                   <a className="a-btn a-btn--blue" href="#reply">
+                    <Icon name="reply" size={18} />
                     Reply
                   </a>
                 ) : (
                   <a className="a-btn a-btn--blue" href={mailto}>
+                    <Icon name="mail" size={18} />
                     Reply by email
                   </a>
                 )}
                 {phoneDigits.length >= 7 && (
                   <>
                     <a className="a-btn a-btn--line" href={telLink(e.phone)}>
+                      <Icon name="phone" size={18} />
                       Call
                     </a>
                     <a className="a-btn a-btn--line" href={waLink(phoneDigits)} target="_blank" rel="noopener">
+                      <Icon name="chat" size={18} />
                       WhatsApp
                     </a>
                   </>
                 )}
                 {e.status === "new" && (
                   <button className="a-btn a-btn--line" type="button" disabled={mark.pending} onClick={() => mark.run("in_progress")}>
+                    <Icon name="check" size={18} />
                     Mark in progress
                   </button>
                 )}
@@ -153,7 +160,7 @@ export default function EnquiryPage() {
                       <dd>{e.company || "—"}</dd>
                       <dt>Email</dt>
                       <dd>
-                        <a href={`mailto:${e.email}`} style={{ color: "var(--a-blue)" }}>
+                        <a href={`mailto:${e.email}`} style={{ color: "var(--a-link)" }}>
                           {e.email}
                         </a>
                       </dd>

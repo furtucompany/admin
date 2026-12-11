@@ -9,7 +9,8 @@ import { useMe } from "@/lib/session";
 const settingsQuery = { queryKey: ["settings"], queryFn: () => unwrap(api.GET("/v1/admin/settings")) } as const;
 const mailQuery = { queryKey: ["mail"], queryFn: () => unwrap(api.GET("/v1/admin/mail")) } as const;
 
-const FIELDS: { key: string; label: string; hint?: string; type?: string; full?: boolean }[] = [
+type SettingField = { key: string; label: string; hint?: string; type?: string; full?: boolean };
+const FIELDS: SettingField[] = [
   { key: "email", label: "Public email", type: "email", hint: "Shown on the contact section." },
   { key: "notifyEmail", label: "Send enquiry alerts to", type: "email", hint: "Needs email set up under Email. Leave empty to use the public email." },
   { key: "phone", label: "Phone", type: "tel", hint: "As it should appear, e.g. +251 11 123 4567" },
@@ -19,6 +20,13 @@ const FIELDS: { key: string; label: string; hint?: string; type?: string; full?:
   { key: "linkedin", label: "LinkedIn page", type: "url", hint: "Leave empty to hide the icon." },
   { key: "facebook", label: "Facebook page", type: "url" },
   { key: "telegram", label: "Telegram channel", type: "url" },
+];
+// shown as two groups; one form, one Save
+const CONTACT = ["email", "notifyEmail", "phone", "whatsapp", "address", "hours"];
+const GROUPS = [
+  { title: "Contact details", hint: "How buyers reach you", keys: CONTACT },
+  // everything else (so a field added to FIELDS later is never left out)
+  { title: "Social links", hint: "Icons on the website", keys: FIELDS.map((f) => f.key).filter((k) => !CONTACT.includes(k)) },
 ];
 
 export function SettingsPage() {
@@ -44,9 +52,7 @@ export function SettingsPage() {
                 </Link>
               )}
             </p>
-            <section className="a-card">
-              <SettingsForm settings={values} />
-            </section>
+            <SettingsForm settings={values} />
           </>
         )}
       </Loaded>
@@ -58,24 +64,33 @@ function SettingsForm({ settings }: { settings: Record<string, string> }) {
   const save = useAction((body: Record<string, string>) => unwrap(api.PUT("/v1/admin/settings", { body })), { invalidate: [["mail"]] });
   return (
     <form
+      className="a-stack"
       onSubmit={(e) => {
         e.preventDefault();
         save.run(formValues(e.currentTarget));
       }}
     >
-      <div className="a-card__body a-form a-form--2">
-        {FIELDS.map((f) => {
-          const err = save.fields[f.key];
-          return (
-            <label key={f.key} className={`a-field${f.full ? " a-field--full" : ""}${err ? " is-invalid" : ""}`}>
-              <span>{f.label}</span>
-              <input type={f.type ?? "text"} name={f.key} defaultValue={settings[f.key] ?? ""} />
-              {err ? <span className="a-err">{err}</span> : f.hint && <small>{f.hint}</small>}
-            </label>
-          );
-        })}
-      </div>
-      <div className="a-sticky-save">
+      {GROUPS.map((g) => (
+        <section className="a-card" key={g.title}>
+          <div className="a-card__head">
+            <h2>{g.title}</h2>
+            <p>{g.hint}</p>
+          </div>
+          <div className="a-card__body a-form a-form--2">
+            {FIELDS.filter((f) => g.keys.includes(f.key)).map((f) => {
+              const err = save.fields[f.key];
+              return (
+                <label key={f.key} className={`a-field${f.full ? " a-field--full" : ""}${err ? " is-invalid" : ""}`}>
+                  <span>{f.label}</span>
+                  <input type={f.type ?? "text"} name={f.key} defaultValue={settings[f.key] ?? ""} />
+                  {err ? <span className="a-err">{err}</span> : f.hint && <small>{f.hint}</small>}
+                </label>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      <div className="a-sticky-save a-sticky-save--float">
         <button className="a-btn" type="submit" disabled={save.pending}>
           {save.pending ? "Saving…" : "Save settings"}
         </button>
@@ -110,7 +125,7 @@ export function EmailPage() {
                 <h1>Email</h1>
                 <p>
                   Enquiry alerts go to the address in{" "}
-                  <Link to="/settings" style={{ color: "var(--a-blue)" }}>
+                  <Link to="/settings" style={{ color: "var(--a-link)" }}>
                     Settings
                   </Link>
                   {cfg.notifyEmail ? ` (${cfg.notifyEmail})` : ""}. Replies to buyers are sent from the enquiry page.

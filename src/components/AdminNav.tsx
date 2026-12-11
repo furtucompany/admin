@@ -2,7 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { env } from "@/env";
 
-type Item = { href: string; label: string; short?: string; count?: number; icon: keyof typeof ICONS };
+type IconName = keyof typeof ICONS;
+type Item = { href: string; label: string; short?: string; count?: number; icon: IconName; tile: Tile };
+// iOS-Settings-style coloured icon tiles; each colour keeps a white glyph at 3:1 or better (see .a-tile--* in admin.css)
+type Tile = "green" | "blue" | "indigo" | "brown" | "leaf" | "orange" | "teal" | "grey" | "purple" | "red";
 
 // simple 24px line icons, drawn to match the admin's quiet style
 const ICONS = {
@@ -21,43 +24,60 @@ const ICONS = {
   out: "M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 16l-4-4 4-4M6 12h10",
   external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
   pulse: "M3 12h4l2-6 4 12 2-6h6",
+  phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z",
+  chat: "M4 20l1.4-4.2A8 8 0 1 1 8.5 19z",
+  reply: "M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  chevron: "M9 5l7 7-7 7",
+  back: "M15 5l-7 7 7 7",
 };
 
-export function Icon({ name }: { name: keyof typeof ICONS }) {
+export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
+  const width = name === "more" ? 3 : name === "chevron" || name === "back" ? 2.4 : size < 20 ? 2 : 1.6;
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth={name === "more" ? 3 : 1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={ICONS[name]} />
     </svg>
   );
 }
 
+/** A coloured rounded-square icon, as in the iOS and macOS Settings apps. */
+export function Tile({ icon, tone, size = 15 }: { icon: IconName; tone: Tile; size?: number }) {
+  return (
+    <span className={`a-tile a-tile--${tone}`} aria-hidden="true">
+      <Icon name={icon} size={size} />
+    </span>
+  );
+}
+
 // The admin menu: a sidebar on computers; on phones a tab bar at the bottom with the four
 // most-used pages and "More" for the rest, the way phone apps are laid out.
-export default function AdminNav({ newCount, isAdmin, account }: { newCount: number; isAdmin: boolean; account: ReactNode }) {
+export default function AdminNav({ newCount, isAdmin, account, signOut }: { newCount: number; isAdmin: boolean; account: ReactNode; signOut: ReactNode }) {
   const path = useLocation().pathname;
   const [more, setMore] = useState(false);
   const sheet = useRef<HTMLDialogElement>(null);
 
   const main: Item[] = [
-    { href: "/", label: "Dashboard", short: "Home", icon: "home" },
-    { href: "/enquiries", label: "Enquiries", count: newCount, icon: "inbox" },
-    { href: "/pages", label: "Website content", short: "Website", icon: "page" },
-    { href: "/products", label: "Products", icon: "box" },
+    { href: "/", label: "Dashboard", short: "Home", icon: "home", tile: "green" },
+    { href: "/enquiries", label: "Enquiries", count: newCount, icon: "inbox", tile: "blue" },
+    { href: "/pages", label: "Website content", short: "Website", icon: "page", tile: "indigo" },
+    { href: "/products", label: "Products", icon: "box", tile: "brown" },
   ];
-  const rest: Item[] = [
-    { href: "/content", label: "Origins, tea & FAQ", icon: "leaf" },
-    { href: "/media", label: "Media library", icon: "photo" },
-    { href: "/subscribers", label: "Subscribers", icon: "people" },
-    ...(isAdmin
-      ? ([
-          { href: "/settings", label: "Settings", icon: "gear" },
-          { href: "/email", label: "Email", icon: "mail" },
-          { href: "/users", label: "Users", icon: "user" },
-          { href: "/activity", label: "Activity", icon: "clock" },
-          { href: "/system", label: "System", icon: "pulse" },
-        ] as Item[])
-      : []),
+  const library: Item[] = [
+    { href: "/content", label: "Origins, tea & FAQ", icon: "leaf", tile: "leaf" },
+    { href: "/media", label: "Media library", icon: "photo", tile: "orange" },
+    { href: "/subscribers", label: "Subscribers", icon: "people", tile: "teal" },
   ];
+  const admin: Item[] = isAdmin
+    ? [
+        { href: "/settings", label: "Settings", icon: "gear", tile: "grey" },
+        { href: "/email", label: "Email", icon: "mail", tile: "blue" },
+        { href: "/users", label: "Users", icon: "user", tile: "purple" },
+        { href: "/activity", label: "Activity", icon: "clock", tile: "grey" },
+        { href: "/system", label: "System", icon: "pulse", tile: "red" },
+      ]
+    : [];
+  const rest = [...library, ...admin];
   const isOn = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   const inMore = rest.some((i) => isOn(i.href)) || path.startsWith("/account");
 
@@ -72,15 +92,35 @@ export default function AdminNav({ newCount, isAdmin, account }: { newCount: num
     if (!more && d.open) d.close();
   }, [more]);
 
+  const sideLink = (i: Item) => (
+    <Link key={i.href} to={i.href} aria-current={isOn(i.href) ? "page" : undefined}>
+      <Tile icon={i.icon} tone={i.tile} />
+      <span className="a-nav__text">{i.label}</span>
+      {i.count ? <span className="a-count">{i.count}</span> : null}
+    </Link>
+  );
+  const sheetLink = (i: Item) => (
+    <Link key={i.href} to={i.href} aria-current={isOn(i.href) ? "page" : undefined} onClick={() => setMore(false)}>
+      <Tile icon={i.icon} tone={i.tile} size={17} />
+      <span className="a-cell__text">{i.label}</span>
+      <span className="a-chev">
+        <Icon name="chevron" size={14} />
+      </span>
+    </Link>
+  );
+
   return (
     <>
       <nav className="a-nav a-desk" aria-label="Admin">
-        {[...main, ...rest].map((i) => (
-          <Link key={i.href} to={i.href} aria-current={isOn(i.href) ? "page" : undefined}>
-            {i.label}
-            {i.count ? <span className="a-count">{i.count}</span> : null}
-          </Link>
-        ))}
+        {[...main, ...library].map(sideLink)}
+        {admin.length > 0 && (
+          <>
+            <p className="a-nav__label" aria-hidden="true">
+              Administration
+            </p>
+            {admin.map(sideLink)}
+          </>
+        )}
       </nav>
 
       <nav className="a-tabbar" aria-label="Admin">
@@ -101,24 +141,34 @@ export default function AdminNav({ newCount, isAdmin, account }: { newCount: num
         </button>
       </nav>
 
-      <dialog className="a-dialog a-more" ref={sheet} aria-label="More" onClose={() => setMore(false)} onClick={(e) => e.target === e.currentTarget && setMore(false)}>
+      <dialog className="a-dialog a-more" ref={sheet} aria-labelledby="more-title" onClose={() => setMore(false)} onClick={(e) => e.target === e.currentTarget && setMore(false)}>
         <div className="a-sheet__grab" aria-hidden="true" />
+        <div className="a-more__head">
+          <h2 id="more-title">More</h2>
+          <button type="button" className="a-linkbtn a-more__close" onClick={() => setMore(false)}>
+            Done
+          </button>
+        </div>
+        <div className="a-more__account" onClick={() => setMore(false)}>
+          {account}
+        </div>
+        <div className="a-more__list">{library.map(sheetLink)}</div>
+        {admin.length > 0 && (
+          <>
+            <p className="a-more__label">Administration</p>
+            <div className="a-more__list">{admin.map(sheetLink)}</div>
+          </>
+        )}
         <div className="a-more__list">
-          {rest.map((i) => (
-            <Link key={i.href} to={i.href} aria-current={isOn(i.href) ? "page" : undefined} onClick={() => setMore(false)}>
-              <Icon name={i.icon} />
-              {i.label}
-            </Link>
-          ))}
           <a href={env.webUrl} target="_blank" rel="noopener" onClick={() => setMore(false)}>
-            <Icon name="external" />
-            View website
+            <Tile icon="external" tone="grey" size={17} />
+            <span className="a-cell__text">View website</span>
+            <span className="a-chev">
+              <Icon name="external" size={15} />
+            </span>
           </a>
         </div>
-        <div className="a-more__account">{account}</div>
-        <button type="button" className="a-btn a-btn--line a-more__close" onClick={() => setMore(false)}>
-          Close
-        </button>
+        <div className="a-more__list a-more__signout">{signOut}</div>
       </dialog>
     </>
   );

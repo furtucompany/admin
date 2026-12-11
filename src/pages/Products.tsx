@@ -55,7 +55,7 @@ export default function ProductsPage() {
             rows.length === 0 ? (
               <p className="a-empty">
                 No products yet.{" "}
-                <Link to="/products/new" style={{ color: "var(--a-blue)" }}>
+                <Link to="/products/new" style={{ color: "var(--a-link)" }}>
                   Add the first one
                 </Link>
                 .
